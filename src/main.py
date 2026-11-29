@@ -3,7 +3,7 @@ import time
 import random
 
 # variasi musuh dan kemampuannya
-monsters = [
+MONSTERS = [
     {"name":"Guard","hp":80,"min_damage":4,"max_damage":13},
     {"name":"Spectator","hp":95,"min_damage":7,"max_damage":15},
     {"name":"Commander","hp":110,"min_damage":9,"max_damage":17},
@@ -21,8 +21,9 @@ def makeCharacter(name, hp, min_damage, max_damage, potion=0):
     }
 
 # fungsi untuk fitur serangan dan memberikan damage secara acak
-def attack(attacker, target):
+def attack(attacker, target, pengali=1):
     damage = random.randint(attacker['min_damage'], attacker['max_damage'])
+    damage = int(damage * pengali)
     target['hp'] = max(0, target['hp'] - damage)
     return damage
 
@@ -73,7 +74,7 @@ def main():
     # input data player dan enemy
     player = makeCharacter(username, hp=100, min_damage=8, max_damage=18, potion=3)
     # mengacak data enemy dari list
-    enemy_list = random.choice(monsters)
+    enemy_list = random.choice(MONSTERS)
     enemy = makeCharacter(
         enemy_list['name'], 
         enemy_list['hp'], 
@@ -107,10 +108,10 @@ def main():
         # berdasarkan choice akan ada beberapa kondisi
         if choice == "1":
             damage = attack(player, enemy)
-            print(f"\n{player['name']} menyerang musuh dengan {damage} Damage")
+            print(f"\n[Player] {player['name']} menyerang musuh dengan {damage} Damage")
         elif choice == "2":
             recover = defend(player)
-            print(f"\n{player['name']} bertahan memulihkan {recover} HP")
+            print(f"\n[Player] {player['name']} bertahan memulihkan {recover} HP")
         elif choice == "3":
             # jika hp penuh tidak bisa pakai potion
             if player['hp'] == player['max_hp']:
@@ -143,7 +144,7 @@ def main():
         # musuh akan terus menyerang selama hp nya lebih dari 0
         if enemy['hp'] > 0:
             dmg = attack(enemy, player)
-            print(f"\n{enemy['name']} membalas serangan dengan {dmg} Damage")
+            print(f"\n[Enemy] {enemy['name']} membalas serangan dengan {dmg} Damage")
             
         time.sleep(3)
     
