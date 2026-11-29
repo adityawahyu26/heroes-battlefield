@@ -9,6 +9,9 @@ MONSTERS = [
     {"name":"Commander","hp":110,"min_damage":9,"max_damage":17},
 ]
 
+# durasi cooldown untuk burst skill
+COOLDOWN_BURST = 3
+
 # membuat karakter
 def makeCharacter(name, hp, min_damage, max_damage, potion=0):
     return {
@@ -18,6 +21,7 @@ def makeCharacter(name, hp, min_damage, max_damage, potion=0):
         "min_damage": min_damage,
         "max_damage": max_damage,
         "potion": potion,
+        "cd_burst":0,
     }
 
 # fungsi untuk fitur serangan dan memberikan damage secara acak
@@ -52,15 +56,22 @@ def makeChoice() :
         print("1. Attack")
         print("2. Defend")
         print("3. Drink Potion (3x) +30 HP")
+        print("4. Burst Skill (2x Damage)")
         choice = input("> ").strip()
-        if choice in ["1", "2", "3"]:
+        if choice in ["1", "2", "3", "4"]:
             return choice
         print("Input yang anda masukkan salah!")
 
 # menampilkan hp terkini
 def showHP(player, enemy):
+    # untuk tampilan burst skill cooldown
+    if player['cd_burst'] == 0:
+        cd_status = "Available"
+    else:
+        cd_status = f"{player['cd_burst']}s"
+    # untuk tampilan statistik
     print(f"\n{player['name']}: {player['hp']}/{player['max_hp']} HP")
-    print(f">> Potion [{player['potion']}/3]")
+    print(f">> Potion [{player['potion']}/3] | Burst CD: {cd_status}")
     print(f"{enemy['name']}: {enemy['hp']}/{enemy['max_hp']} HP")
 
 def main():
@@ -115,7 +126,7 @@ def main():
         elif choice == "3":
             # jika hp penuh tidak bisa pakai potion
             if player['hp'] == player['max_hp']:
-                print("\nHP masih penuh, silahkan coba aksi lainnya")
+                print("\n[Player] HP masih penuh, silahkan coba aksi lainnya")
                 time.sleep(2)
                 continue
             # jika potion lebih dari nol
@@ -135,17 +146,31 @@ def main():
             recover = drink_potion(player)
             # jika potion habis
             if recover == None:
-                print("\nPotion Habis! Silahkan coba aksi lainnya!")
+                print("\n[Player] Potion Habis! Silahkan coba aksi lainnya!")
                 time.sleep(2)
                 continue
             # jika potion berhasil digunakan
-            print(f"\nMenggunakan 1 potion dan memulihkan {recover} HP")
+            print(f"\n[Player] Menggunakan 1 potion dan memulihkan {recover} HP")
+        elif choice == "4":
+            # jika cooldown masih ada maka akan continue
+            if player['cd_burst'] > 0:
+                print(f"\n[Player] Burst Skill cooldown {player['cd_burst']}s,\nsilahkan pilih aksi lain!")
+                time.sleep(2)
+                continue
+            # fitur attack dengan pengali 2 untuk burst skill
+            burst = attack(player, enemy, 2)
+            player["cd_burst"] = COOLDOWN_BURST
+            print(f"\n[Player] {player['name']} menggunakan burst skill\ndan menghasilkan {burst} damage")
 
         # musuh akan terus menyerang selama hp nya lebih dari 0
         if enemy['hp'] > 0:
             dmg = attack(enemy, player)
             print(f"\n[Enemy] {enemy['name']} membalas serangan dengan {dmg} Damage")
-            
+        
+        # disetiap loop, durasi cooldown akan berkurang
+        if player["cd_burst"] > 0:
+            player['cd_burst'] -= 1
+
         time.sleep(3)
     
     # menang jika hp player lebih dari 0 dan hp enemy 0, kalah jika sebaliknya
