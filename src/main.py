@@ -23,31 +23,47 @@ class Character:
         self.max_damage = max_damage
         self.potion = potion
         self.cd_burst = 0
+    
+    def alive(self):
+        return self.hp > 0
+    
+    # fungsi untuk fitur serangan dan memberikan damage secara acak
+    def attack(self, target, pengali=1):
+        damage = random.randint(self.min_damage, self.max_damage)
+        damage = int(damage * pengali)
+        target.hp = max(0, target.hp - damage)
+        return damage
+    
+    # fungsi untuk fitur bertahan dan memulihkan HP secara acak
+    def defend(self):
+        recover = random.randint(9, 12)
+        new_hp = min(self.max_hp, self.hp + recover)
+        selisih = new_hp - self.hp
+        self.hp = new_hp
+        return selisih
 
-# fungsi untuk fitur serangan dan memberikan damage secara acak
-def attack(attacker, target, pengali=1):
-    damage = random.randint(attacker.min_damage, attacker.max_damage)
-    damage = int(damage * pengali)
-    target.hp = max(0, target.hp - damage)
-    return damage
+    # fungsi untuk fitur potion, ada batasnya dan memulihkan 30 HP
+    def drink_potion(self):
+        if self.potion <= 0:
+            return None
+        self.potion -= 1
+        new_hp = min(self.max_hp, self.hp + 30)
+        selisih = new_hp - self.hp
+        self.hp = new_hp
+        return selisih
 
-# fungsi untuk fitur bertahan dan memulihkan HP secara acak
-def defend(player):
-    recover = random.randint(9, 12)
-    new_hp = min(player.max_hp, player.hp + recover)
-    selisih = new_hp - player.hp
-    player.hp = new_hp
-    return selisih
+    # menampilkan hp terkini
+    def showHP(self, enemy):
+        # untuk tampilan burst skill cooldown
+        if self.cd_burst == 0:
+            cd_status = "Available"
+        else:
+            cd_status = f"{self.cd_burst}s"
+        # untuk tampilan statistik
+        print(f"\n{self.name}: {self.hp}/{self.max_hp} HP")
+        print(f">> Potion [{self.potion}/3] | Burst CD: {cd_status}")
+        print(f"{enemy.name}: {enemy.hp}/{enemy.max_hp} HP")
 
-# fungsi untuk fitur potion, ada batasnya dan memulihkan 30 HP
-def drink_potion(player):
-    if player.potion <= 0:
-        return None
-    player.potion -= 1
-    new_hp = min(player.max_hp, player.hp + 30)
-    selisih = new_hp - player.hp
-    player.hp = new_hp
-    return selisih
 
 # fungsi untuk user action choice
 def makeChoice() :
@@ -61,18 +77,6 @@ def makeChoice() :
         if choice in ["1", "2", "3", "4"]:
             return choice
         print("Input yang anda masukkan salah!")
-
-# menampilkan hp terkini
-def showHP(player, enemy):
-    # untuk tampilan burst skill cooldown
-    if player.cd_burst == 0:
-        cd_status = "Available"
-    else:
-        cd_status = f"{player.cd_burst}s"
-    # untuk tampilan statistik
-    print(f"\n{player.name}: {player.hp}/{player.max_hp} HP")
-    print(f">> Potion [{player.potion}/3] | Burst CD: {cd_status}")
-    print(f"{enemy.name}: {enemy.hp}/{enemy.max_hp} HP")
 
 def main():
     os.system('cls')
@@ -108,20 +112,20 @@ def main():
     os.system('cls')
 
     # selama hp player dan enemy lebih dari nol maka game berjalan
-    while player.hp > 0 and enemy.hp > 0:
+    while player.alive() and enemy.alive():
         os.system("cls")
         print("Arena Pertarungan")
         print("=================")
         
-        showHP(player, enemy)
+        player.showHP(enemy)
         choice = makeChoice()
 
         # berdasarkan choice akan ada beberapa kondisi
         if choice == "1":
-            damage = attack(player, enemy)
+            damage = player.attack(enemy)
             print(f"\n[Player] {player.name} menyerang musuh dengan {damage} Damage")
         elif choice == "2":
-            recover = defend(player)
+            recover = player.defend()
             print(f"\n[Player] {player.name} bertahan memulihkan {recover} HP")
         elif choice == "3":
             # jika hp penuh tidak bisa pakai potion
@@ -143,7 +147,7 @@ def main():
                         time.sleep(2)
                         continue
             # memanggil fungsi potion
-            recover = drink_potion(player)
+            recover = player.drink_potion()
             # jika potion habis
             if recover == None:
                 print("\n[Player] Potion Habis! Silahkan coba aksi lainnya!")
@@ -158,13 +162,13 @@ def main():
                 time.sleep(2)
                 continue
             # fitur attack dengan pengali 2 untuk burst skill
-            burst = attack(player, enemy, 2)
+            burst = player.attack(enemy, 2)
             player.cd_burst = COOLDOWN_BURST
             print(f"\n[Player] {player.name} menggunakan burst skill\ndan menghasilkan {burst} damage")
 
         # musuh akan terus menyerang selama hp nya lebih dari 0
         if enemy.hp > 0:
-            dmg = attack(enemy, player)
+            dmg = enemy.attack(player)
             print(f"\n[Enemy] {enemy.name} membalas serangan dengan {dmg} Damage")
         
         # disetiap loop, durasi cooldown akan berkurang
@@ -174,7 +178,7 @@ def main():
         time.sleep(3)
     
     # menang jika hp player lebih dari 0 dan hp enemy 0, kalah jika sebaliknya
-    if player.hp > 0 and enemy.hp == 0:
+    if player.alive():
         print(f"\nGAME WIN!\n{player.name} berhasil menang!") 
     else:
         print(f"\nGAME OVER!\n{player.name} dikalahkan dan {enemy.name} menang!")
