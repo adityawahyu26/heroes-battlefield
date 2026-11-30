@@ -14,15 +14,12 @@ COOLDOWN_BURST = 3
 
 # membuat class karakter
 class Character:
-
-    def __init__(self, name, hp, min_damage, max_damage, potion=0):
+    def __init__(self, name, hp, min_damage, max_damage):
         self.name = name
         self.hp = hp
         self.max_hp = hp
         self.min_damage = min_damage
         self.max_damage = max_damage
-        self.potion = potion
-        self.cd_burst = 0
     
     def alive(self):
         return self.hp > 0
@@ -33,25 +30,31 @@ class Character:
         damage = int(damage * pengali)
         target.hp = max(0, target.hp - damage)
         return damage
-    
+
+# membuat class untuk player 
+class Player(Character):
+    def __init__(self, name, hp, min_damage, max_damage, potion=0):
+        super().__init__(name, hp, min_damage, max_damage)
+        self.potion = potion
+        self.cd_burst = 0
+
     # fungsi untuk fitur bertahan dan memulihkan HP secara acak
-    def defend(self):
-        recover = random.randint(9, 12)
-        new_hp = min(self.max_hp, self.hp + recover)
+    def recover(self, hp_recover):
+        new_hp = min(self.max_hp, self.hp + hp_recover)
         selisih = new_hp - self.hp
         self.hp = new_hp
         return selisih
-
+    
+    def defend(self):
+        return self.recover(random.randint(9, 12))
+    
     # fungsi untuk fitur potion, ada batasnya dan memulihkan 30 HP
     def drink_potion(self):
         if self.potion <= 0:
             return None
         self.potion -= 1
-        new_hp = min(self.max_hp, self.hp + 30)
-        selisih = new_hp - self.hp
-        self.hp = new_hp
-        return selisih
-
+        return self.recover(30)
+    
     # menampilkan hp terkini
     def showHP(self, enemy):
         # untuk tampilan burst skill cooldown
@@ -63,7 +66,7 @@ class Character:
         print(f"\n{self.name}: {self.hp}/{self.max_hp} HP")
         print(f">> Potion [{self.potion}/3] | Burst CD: {cd_status}")
         print(f"{enemy.name}: {enemy.hp}/{enemy.max_hp} HP")
-
+    
 
 # fungsi untuk user action choice
 def makeChoice() :
@@ -87,15 +90,9 @@ def main():
     username = input("Masukkan nama karakter: ").strip() or "Player"
 
     # input data player dan enemy
-    player = Character(username, hp=100, min_damage=8, max_damage=18, potion=3)
+    player = Player(username, hp=100, min_damage=8, max_damage=18, potion=3)
     # mengacak data enemy dari list
-    enemy_list = random.choice(MONSTERS)
-    enemy = Character(
-        enemy_list['name'], 
-        enemy_list['hp'], 
-        enemy_list['min_damage'], 
-        enemy_list['max_damage'],
-        )
+    enemy = Character(**random.choice(MONSTERS))
 
     os.system('cls')
     print(f"\n{player.name} akan menghadapi {enemy.name}!")
@@ -167,7 +164,7 @@ def main():
             print(f"\n[Player] {player.name} menggunakan burst skill\ndan menghasilkan {burst} damage")
 
         # musuh akan terus menyerang selama hp nya lebih dari 0
-        if enemy.hp > 0:
+        if enemy.alive():
             dmg = enemy.attack(player)
             print(f"\n[Enemy] {enemy.name} membalas serangan dengan {dmg} Damage")
         
