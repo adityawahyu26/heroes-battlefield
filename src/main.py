@@ -4,15 +4,11 @@ import random
 import json
 from pathlib import Path
 
-FOLDER = Path(__file__).parent
+FOLDER = Path(__file__).parent # path tempat main.py berada
+# path record.json yang satu folder dengan main.py
 FILE_RECORD = FOLDER / "record.json"
 
-# variasi musuh dan kemampuannya
-MONSTERS = [
-    {"name":"Guard","hp":80,"min_damage":4,"max_damage":13},
-    {"name":"Spectator","hp":95,"min_damage":7,"max_damage":15},
-    {"name":"Commander","hp":110,"min_damage":9,"max_damage":17},
-]
+DATA_ENEMY = FOLDER / "data" / "enemy.json" # file json untuk data enemy
 
 # durasi cooldown untuk burst skill
 COOLDOWN_BURST = 3
@@ -26,6 +22,7 @@ class Character:
         self.min_damage = min_damage
         self.max_damage = max_damage
     
+    # fungsi untuk mengecek hp karakter
     def alive(self):
         return self.hp > 0
     
@@ -60,6 +57,7 @@ class Player(Character):
         self.potion -= 1
         return self.recover(30)
 
+# fungsi untuk memuat dan mengakses file record json
 def load_record():
     try:
         with open(FILE_RECORD, encoding="utf-8") as f:
@@ -68,12 +66,18 @@ def load_record():
     except(OSError, ValueError, KeyError, TypeError):
         return {"win":0, "loss":0}
 
+# fungsi untuk menyimpan record ke file json
 def save_record(record):
     try:
         with open(FILE_RECORD, "w", encoding="utf-8") as f:
             json.dump(record, f, indent=2)
     except(OSError):
         print("Warning: Record tidak bisa disimpan")
+
+# fungsi untuk memuat dan mengakses file enemy json
+def load_enemy():
+    with open(DATA_ENEMY, encoding="utf-8") as f:
+        return json.load(f)
 
 # menampilkan hp terkini
 def showHP(player, enemy):
@@ -112,7 +116,7 @@ def main():
     # input data player dan enemy
     player = Player(username, hp=100, min_damage=8, max_damage=18, potion=3)
     # mengacak data enemy dari list
-    enemy = Character(**random.choice(MONSTERS))
+    enemy = Character(**random.choice(load_enemy()))
 
     os.system('cls')
     print(f"\n{player.name} akan menghadapi {enemy.name}!")
@@ -198,12 +202,14 @@ def main():
         time.sleep(3)
     
     # menang jika hp player lebih dari 0 dan hp enemy 0, kalah jika sebaliknya
+    # menang atau kalah akan dimasukkan kedalam record
     if player.alive():
         record['win'] += 1
         print(f"\nGAME WIN!\n{player.name} berhasil menang!") 
     else:
         record['loss'] += 1
         print(f"\nGAME OVER!\n{player.name} dikalahkan dan {enemy.name} menang!")
+    # menyimpan record kedalam file record json
     save_record(record)
     print(f"Live Record: [{record['win']} win] | [{record['loss']} loss]")
 
