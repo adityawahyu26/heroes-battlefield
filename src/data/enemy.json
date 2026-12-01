@@ -1,0 +1,20 @@
+[
+    {
+        "name": "Guard",
+        "hp": 80,
+        "min_damage": 4,
+        "max_damage": 13
+    },
+    {
+        "name": "Spectator",
+        "hp": 95,
+        "min_damage": 7,
+        "max_damage": 15
+    },
+    {
+        "name": "Commander",
+        "hp": 110,
+        "min_damage": 9,
+        "max_damage": 17
+    }
+]
