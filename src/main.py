@@ -1,6 +1,11 @@
 import os
 import time
 import random
+import json
+from pathlib import Path
+
+FOLDER = Path(__file__).parent
+FILE_RECORD = FOLDER / "record.json"
 
 # variasi musuh dan kemampuannya
 MONSTERS = [
@@ -54,18 +59,33 @@ class Player(Character):
             return None
         self.potion -= 1
         return self.recover(30)
-    
-    # menampilkan hp terkini
-    def showHP(self, enemy):
-        # untuk tampilan burst skill cooldown
-        if self.cd_burst == 0:
-            cd_status = "Available"
-        else:
-            cd_status = f"{self.cd_burst}s"
-        # untuk tampilan statistik
-        print(f"\n{self.name}: {self.hp}/{self.max_hp} HP")
-        print(f">> Potion [{self.potion}/3] | Burst CD: {cd_status}")
-        print(f"{enemy.name}: {enemy.hp}/{enemy.max_hp} HP")
+
+def load_record():
+    try:
+        with open(FILE_RECORD, encoding="utf-8") as f:
+            data = json.load(f)
+            return {"win":data['win'], "loss":data['loss']}
+    except(OSError, ValueError, KeyError, TypeError):
+        return {"win":0, "loss":0}
+
+def save_record(record):
+    try:
+        with open(FILE_RECORD, "w", encoding="utf-8") as f:
+            json.dump(record, f, indent=2)
+    except(OSError):
+        print("Warning: Record tidak bisa disimpan")
+
+# menampilkan hp terkini
+def showHP(player, enemy):
+    # untuk tampilan burst skill cooldown
+    if player.cd_burst == 0:
+        cd_status = "Available"
+    else:
+        cd_status = f"{player.cd_burst}s"
+    # untuk tampilan statistik
+    print(f"\n{player.name}: {player.hp}/{player.max_hp} HP")
+    print(f">> Potion [{player.potion}/3] | Burst CD: {cd_status}")
+    print(f"{enemy.name}: {enemy.hp}/{enemy.max_hp} HP")
     
 
 # fungsi untuk user action choice
@@ -113,8 +133,11 @@ def main():
         os.system("cls")
         print("Arena Pertarungan")
         print("=================")
+
+        record = load_record()
+        print(f"Record: [{record['win']} win] | [{record['loss']} loss]")
         
-        player.showHP(enemy)
+        showHP(player, enemy)
         choice = makeChoice()
 
         # berdasarkan choice akan ada beberapa kondisi
@@ -176,9 +199,13 @@ def main():
     
     # menang jika hp player lebih dari 0 dan hp enemy 0, kalah jika sebaliknya
     if player.alive():
+        record['win'] += 1
         print(f"\nGAME WIN!\n{player.name} berhasil menang!") 
     else:
+        record['loss'] += 1
         print(f"\nGAME OVER!\n{player.name} dikalahkan dan {enemy.name} menang!")
+    save_record(record)
+    print(f"Live Record: [{record['win']} win] | [{record['loss']} loss]")
 
 if __name__ == "__main__":
     main()
