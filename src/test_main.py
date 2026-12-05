@@ -83,6 +83,11 @@ class TestPlayer(unittest.TestCase):
             recover = self.player.defend()
         self.assertEqual(recover, 8)
         self.assertEqual(self.player.hp, 58)
+    
+    # memastikan potion sama sekali tidak berkurang saat hp player penuh
+    def test_potion_tidak_terbuang_saat_hp_penuh(self):
+        self.player.drink_potion()
+        self.assertEqual(self.player.potion, 3)
 
 # menguji fungsionalitas fitur record
 class TestRecord(unittest.TestCase):

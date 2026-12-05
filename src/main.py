@@ -52,10 +52,12 @@ class Player(Character):
     
     # fungsi untuk fitur potion, ada batasnya dan memulihkan 30 HP
     def drink_potion(self):
-        if self.potion <= 0:
-            return None
-        self.potion -= 1
-        return self.recover(30)
+        if self.hp != self.max_hp:
+            if self.potion <= 0:
+                return None
+            self.potion -= 1
+            return self.recover(30)
+        return 0
 
 # fungsi untuk memuat dan mengakses file record json
 def load_record():
@@ -148,30 +150,19 @@ def main():
         if choice == "1":
             damage = player.attack(enemy)
             print(f"\n[Player] {player.name} menyerang musuh dengan {damage} Damage")
+            
         elif choice == "2":
             recover = player.defend()
             print(f"\n[Player] {player.name} bertahan memulihkan {recover} HP")
+
         elif choice == "3":
+            # memanggil fungsi potion
+            recover = player.drink_potion()
             # jika hp penuh tidak bisa pakai potion
-            if player.hp == player.max_hp:
+            if recover == 0:
                 print("\n[Player] HP masih penuh, silahkan coba aksi lainnya")
                 time.sleep(2)
                 continue
-            # jika potion lebih dari nol
-            if player.potion > 0:
-                # jika hp lebih dari 70 akan ada warning terkait penggunaan potion
-                if player.hp > 70:
-                    potion_potencial = player.max_hp - player.hp
-                    print("\n[Warning]")
-                    print(f"Hanya akan memulihkan {potion_potencial}/30 HP")
-                    # opsi untuk melanjutkan atau berhenti menggunakan potion
-                    potion_decision = input("Ingin pakai potion [y/n]: ")
-                    if potion_decision != "y":
-                        print("\nPenggunaan potion dibatalkan!")
-                        time.sleep(2)
-                        continue
-            # memanggil fungsi potion
-            recover = player.drink_potion()
             # jika potion habis
             if recover == None:
                 print("\n[Player] Potion Habis! Silahkan coba aksi lainnya!")
@@ -179,6 +170,7 @@ def main():
                 continue
             # jika potion berhasil digunakan
             print(f"\n[Player] Menggunakan 1 potion dan memulihkan {recover} HP")
+
         elif choice == "4":
             # jika cooldown masih ada maka akan continue
             if player.cd_burst > 0:
