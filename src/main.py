@@ -10,9 +10,6 @@ FILE_RECORD = FOLDER / "record.json"
 
 DATA_ENEMY = FOLDER / "data" / "enemy.json" # file json untuk data enemy
 
-# durasi cooldown untuk burst skill
-COOLDOWN_BURST = 3
-
 # membuat class karakter
 class Character:
     def __init__(self, name, hp, min_damage, max_damage):
@@ -58,6 +55,13 @@ class Player(Character):
             self.potion -= 1
             return self.recover(30)
         return 0
+    
+    # fungsi untuk menggunakan burst skill 
+    def burst(self, target):
+        if self.cd_burst > 0:
+            return None
+        self.cd_burst = 3
+        return self.attack(target, 2)
 
 # fungsi untuk memuat dan mengakses file record json
 def load_record():
@@ -172,14 +176,13 @@ def main():
             print(f"\n[Player] Menggunakan 1 potion dan memulihkan {recover} HP")
 
         elif choice == "4":
+            # fitur burst dengan attack dan pengali 2 untuk burst skill
+            burst = player.burst(enemy)
             # jika cooldown masih ada maka akan continue
-            if player.cd_burst > 0:
+            if burst is None:
                 print(f"\n[Player] Burst Skill cooldown {player.cd_burst}s,\nsilahkan pilih aksi lain!")
                 time.sleep(2)
                 continue
-            # fitur attack dengan pengali 2 untuk burst skill
-            burst = player.attack(enemy, 2)
-            player.cd_burst = COOLDOWN_BURST
             print(f"\n[Player] {player.name} menggunakan burst skill\ndan menghasilkan {burst} damage")
 
         # musuh akan terus menyerang selama hp nya lebih dari 0
@@ -187,7 +190,6 @@ def main():
             dmg = enemy.attack(player)
             print(f"\n[Enemy] {enemy.name} membalas serangan dengan {dmg} Damage")
         
-        # disetiap loop, durasi cooldown akan berkurang
         if player.cd_burst > 0:
             player.cd_burst -= 1
 

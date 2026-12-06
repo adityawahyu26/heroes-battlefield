@@ -89,6 +89,28 @@ class TestPlayer(unittest.TestCase):
         self.player.drink_potion()
         self.assertEqual(self.player.potion, 3)
 
+# menguji fungsionalitas burst skill
+class TestBurst(unittest.TestCase):
+    def setUp(self):
+        self.player = Player("Adityawp", hp=100, min_damage = 10, max_damage = 10)
+        self.target = Character("Enemy", hp=100, min_damage=5, max_damage=5)
+    
+    # memastikan burst aktif saat cooldown = 0 
+    def test_burst_saat_cd_sama_dengan_0(self):
+        self.player.cd_burst = 0
+        damage = self.player.burst(self.target)
+        self.assertEqual(damage, 20)
+        self.assertEqual(self.target.hp, 80)
+        self.assertEqual(self.player.cd_burst, 3)
+    
+    # memastikan burst gagal saat cooldown masih tersisa beberapa detik
+    def test_burst_saat_cd_lebih_dari_0(self):
+        self.player.cd_burst = 3
+        damage = self.player.burst(self.target)
+        self.assertIsNone(damage)
+        self.assertEqual(self.target.hp, 100)
+        self.assertEqual(self.player.cd_burst, 3)
+
 # menguji fungsionalitas fitur record
 class TestRecord(unittest.TestCase):
     def setUp(self):
