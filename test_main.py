@@ -8,7 +8,7 @@ from pathlib import Path
 
 # memanggil class dari main
 import main
-from main import Character, Player
+from battlefield.character import Character, Player
 
 # menguji beberapa fungsionalitas class Character
 class TestCharacter(unittest.TestCase):
@@ -19,7 +19,7 @@ class TestCharacter(unittest.TestCase):
     # menguji apa fungsi attack berfungsi
     def test_attack_mengurangi_hp_target(self):
         # patch() digunakan untuk menggantikan sementara value tertentu
-        with patch("main.random.randint", return_value = 10):
+        with patch("battlefield.character.random.randint", return_value = 10):
             damage = self.attacker.attack(self.target)
         # assertEqual(a, b), menguji apa a = b
         self.assertEqual(damage, 10)
@@ -27,14 +27,14 @@ class TestCharacter(unittest.TestCase):
 
     # menguji apa fungsi attack dengan tambahan parameter pengali berfungsi  
     def test_attack_dengan_pengali(self):
-        with patch("main.random.randint", return_value = 10):
+        with patch("battlefield.character.random.randint", return_value = 10):
             damage = self.attacker.attack(self.target, pengali= 2)
         self.assertEqual(damage, 20)
         self.assertEqual(self.target.hp, 80)
     
     # menguji apa hp target bisa minus atau 0 jika habis
     def test_hp_tidak_pernah_negatif(self):
-        with patch("main.random.randint", return_value = 150):
+        with patch("battlefield.character.random.randint", return_value = 150):
             self.attacker.attack(self.target)
         self.assertEqual(self.target.hp, 0)
     
@@ -79,7 +79,7 @@ class TestPlayer(unittest.TestCase):
     # menguji apa fungsi defend bisa memulihkan hp
     def test_defend_memulihkan_hp(self):
         self.player.hp = 50
-        with patch("main.random.randint", return_value = 8):
+        with patch("battlefield.character.random.randint", return_value = 8):
             recover = self.player.defend()
         self.assertEqual(recover, 8)
         self.assertEqual(self.player.hp, 58)
