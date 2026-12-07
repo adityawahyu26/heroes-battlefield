@@ -6,9 +6,9 @@ from unittest.mock import patch
 import tempfile
 from pathlib import Path
 
-# memanggil class dari main
-import main
+# memanggil class 
 from battlefield.character import Character, Player
+from battlefield import records
 
 # menguji beberapa fungsionalitas class Character
 class TestCharacter(unittest.TestCase):
@@ -121,7 +121,7 @@ class TestRecord(unittest.TestCase):
         # file dalam folder sementara
         self.file = Path(tmp.name) / "record.json"
         # mengganti path folder record asli dengan yang sementara
-        patcher = patch("main.FILE_RECORD", self.file)
+        patcher = patch("battlefield.records.FILE_RECORD", self.file)
         # mengaktifkan patch
         patcher.start()
         # menghentikan patch
@@ -129,25 +129,25 @@ class TestRecord(unittest.TestCase):
     
     # menguji apa yang akan terjadi saat memuat record saat file record belum ada
     def test_load_record_saat_file_belum_ada(self):
-        self.assertEqual(main.load_record(), {"win": 0, "loss": 0})
+        self.assertEqual(records.load_record(), {"win": 0, "loss": 0})
     
     # menguji fitur save record dan mencoba load recordnya
     def test_save_lalu_load(self):
-        main.save_record({"win": 5, "loss": 3})
-        self.assertEqual(main.load_record(), {"win": 5, "loss": 3})
+        records.save_record({"win": 5, "loss": 3})
+        self.assertEqual(records.load_record(), {"win": 5, "loss": 3})
 
     # menguji apa yang terjadi saat load record dan file record rusak
     def test_load_record_saat_file_rusak(self):
         # memasukkan input acak ke file json
         self.file.write_text("{{{ bukan JSON", encoding= "utf-8")
-        self.assertEqual(main.load_record(), {"win": 0, "loss": 0}) 
+        self.assertEqual(records.load_record(), {"win": 0, "loss": 0}) 
 
 # menguji fungsionalitas data enemy
 class TestEnemy(unittest.TestCase):
     # fungsi yang memastikan semua data enemy dinyatakan valid
     def test_all_enemies_valid(self):
         # mengakses file json enemy melalui fungsi load_enemy()
-        list = main.load_enemy()
+        list = records.load_enemy()
         # memastikan list enemy tidak kosong
         self.assertGreater(len(list), 0)
         # melakukan perulangan untuk setiap data enemy
