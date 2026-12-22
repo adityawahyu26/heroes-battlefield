@@ -1,15 +1,14 @@
 import os
 import time
 from battlefield.records import load_record
-from battlefield.show import showHP, makeChoice
+from battlefield.show import showHP, makeChoice, show_early, show_attack, show_recover, show_record
 
 def run_game(player, enemy):
     """Menjalankan pertarungan sampai salah satu kalah.
     Mengembalikan True kalau player menang."""
     
     os.system('cls')
-    print(f"\n{player.name} akan menghadapi {enemy.name}!")
-    print("Pertandingan segera dimulai!")
+    show_early(player, enemy)
     time.sleep(3)
 
     # Hitung mundur di bawah teks pertama
@@ -27,7 +26,7 @@ def run_game(player, enemy):
         print("=================")
 
         record = load_record()
-        print(f"Record: [{record['win']} win] | [{record['loss']} loss]")
+        show_record(record, "Record")
         
         showHP(player, enemy)
         choice = makeChoice()
@@ -35,11 +34,11 @@ def run_game(player, enemy):
         # berdasarkan choice akan ada beberapa kondisi
         if choice == "1":
             damage = player.attack(enemy)
-            print(f"\n[Player] {player.name} menyerang musuh dengan {damage} Damage")
+            show_attack(player, damage)
             
         elif choice == "2":
             recover = player.defend()
-            print(f"\n[Player] {player.name} bertahan memulihkan {recover} HP")
+            show_recover(player, recover, "defending")
 
         elif choice == "3":
             # memanggil fungsi potion
@@ -55,7 +54,7 @@ def run_game(player, enemy):
                 time.sleep(2)
                 continue
             # jika potion berhasil digunakan
-            print(f"\n[Player] Menggunakan 1 potion dan memulihkan {recover} HP")
+            show_recover(player, recover, "drink potion")
 
         elif choice == "4":
             # fitur burst dengan attack dan pengali 2 untuk burst skill
@@ -65,12 +64,12 @@ def run_game(player, enemy):
                 print(f"\n[Player] Burst Skill cooldown {player.cd_burst}s,\nsilahkan pilih aksi lain!")
                 time.sleep(2)
                 continue
-            print(f"\n[Player] {player.name} menggunakan burst skill\ndan menghasilkan {burst} damage")
+            show_attack(player, burst, "use burst skill")
 
         # musuh akan terus menyerang selama hp nya lebih dari 0
         if enemy.alive():
             dmg = enemy.attack(player)
-            print(f"\n[Enemy] {enemy.name} membalas serangan dengan {dmg} Damage")
+            show_attack(enemy, dmg)
         
         if player.cd_burst > 0:
             player.cd_burst -= 1

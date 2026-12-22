@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from battlefield.show import show_warning
 
 FOLDER = Path(__file__).parent.parent
 # path record.json yang satu folder dengan main.py
@@ -23,7 +24,7 @@ def save_record(record):
         with open(FILE_RECORD, "w", encoding="utf-8") as f:
             json.dump(record, f, indent=2)
     except(OSError):
-        print("Warning: Record tidak bisa disimpan")
+        show_warning("Warning: Record tidak bisa disimpan")
 
 # fungsi untuk memuat dan mengakses file enemy json
 def load_enemy():

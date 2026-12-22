@@ -3,7 +3,7 @@ from rich.console import Console
 from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
-
+import os
 console = Console()
 
 # untuk tampilan bar hp
@@ -47,12 +47,44 @@ def showHP(player, enemy):
 # fungsi untuk user action choice
 def makeChoice() :
     while True:
-        print("\nPilih Aksi:")
-        print("1. Attack")
-        print("2. Defend")
-        print("3. Drink Potion (3x) +30 HP")
-        print("4. Burst Skill (2x Damage)")
-        choice = input("> ").strip()
+        console.print("\n[bold]Pilih Aksi:")
+        console.print(" [cyan]1.[/] Attack")
+        console.print(" [cyan]2.[/] Defend")
+        console.print(" [cyan]3.[/] Drink Potion (3x) +30 HP")
+        console.print(" [cyan]4.[/] Burst Skill (2x Damage)")
+        choice = console.input("[bold cyan]> [/]").strip()
         if choice in ["1", "2", "3", "4"]:
             return choice
-        print("Input yang anda masukkan salah!")
+        show_warning("Input yang anda masukkan salah!")
+
+def ask_name():
+    name = console.input("Masukkan nama karakter: ").strip()
+    return name or "Player"
+
+def show_early(player, enemy):
+    os.system('cls')
+    console.print()
+    console.rule(f"[bold]{escape(player.name)} vs {escape(enemy.name)}[/]")
+
+def show_attack(attacker, damage, action="attacking"):
+    console.print(f"{escape(attacker.name)} {action}! [red]{damage} damage[/]")
+
+def show_recover(player, result, action):
+    console.print(f"{escape(player.name)} {action} dan memulihkan [green]{result} HP[/]")
+
+def show_warning(text):
+    console.print(f"[yellow]{text}[/]")
+
+def show_result(player, win):
+    name = escape(player.name)
+    if win:
+        console.print(Panel(f"[bold green]\nGAME WIN!\n{name} berhasil menang![/]"))
+    else:
+        console.print(Panel(f"[bold red]\nGAME OVER!\n{name} dikalahkan\nTry Again![/]"))
+
+def show_record(record, title):
+    console.print(
+        f"[bold]{title}:[/] [green] [{record['win']} win][/] | [red][{record['loss']} loss][/]"
+    )
+        
+
