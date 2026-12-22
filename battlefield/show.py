@@ -1,9 +1,10 @@
 # module yang menyimpan status hp player dan fungsi untuk meminta choice player
+import os
+
 from rich.console import Console
 from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
-import os
 
 console = Console()
 
@@ -99,5 +100,7 @@ def show_result(player, win):
 
 def show_record(record, title):
     console.print(
-        f"[bold]{title}:[/] [green] [{record['win']} win][/] | [red][{record['loss']} loss][/]"
+        f"[bold]{title}:[/]"
+        f"[green] [{record['win']} win][/] | "
+        f"[red][{record['loss']} loss][/]"
     )

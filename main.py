@@ -1,9 +1,9 @@
 import os
 import random
 
-from battlefield.character import Character, Player
-from battlefield.records import load_record, save_record, load_enemy
 from battlefield.battle import run_game
+from battlefield.character import Character, Player
+from battlefield.records import load_enemy, load_record, save_record
 from battlefield.show import ask_name, show_record, show_result
 
 

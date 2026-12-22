@@ -1,13 +1,14 @@
 import os
 import time
+
 from battlefield.records import load_record
 from battlefield.show import (
-    showHP,
     makeChoice,
-    show_early,
     show_attack,
-    show_recover,
+    show_early,
     show_record,
+    show_recover,
+    showHP,
 )
 
 
@@ -57,7 +58,7 @@ def run_game(player, enemy):
                 time.sleep(2)
                 continue
             # jika potion habis
-            if recover == None:
+            if recover is None:
                 print("\n[Player] Potion Habis! Silahkan coba aksi lainnya!")
                 time.sleep(2)
                 continue
@@ -70,7 +71,8 @@ def run_game(player, enemy):
             # jika cooldown masih ada maka akan continue
             if burst is None:
                 print(
-                    f"\n[Player] Burst Skill cooldown {player.cd_burst}s,\nsilahkan pilih aksi lain!"
+                    f"\n[Player] Burst Skill cooldown {player.cd_burst}s,"
+                    "\nsilahkan pilih aksi lain!"
                 )
                 time.sleep(2)
                 continue

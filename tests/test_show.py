@@ -1,11 +1,12 @@
 # test untuk fungsionalitas show
-
+import io
 import unittest
 from unittest.mock import patch
-from battlefield.character import Player, Character
-from battlefield.show import bar_hp, showHP
-import io
+
 from rich.console import Console
+
+from battlefield.character import Character, Player
+from battlefield.show import bar_hp, showHP
 
 
 class TestBarHP(unittest.TestCase):

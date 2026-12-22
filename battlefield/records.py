@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+
 from battlefield.show import show_warning
 
 FOLDER = Path(__file__).parent.parent
