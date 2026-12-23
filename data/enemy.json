@@ -1,20 +1,26 @@
 [
     {
         "name": "Guard",
-        "hp": 80,
-        "min_damage": 4,
-        "max_damage": 13
+        "hp": 60,
+        "min_damage": 3,
+        "max_damage": 10
     },
     {
         "name": "Spectator",
-        "hp": 95,
-        "min_damage": 7,
+        "hp": 80,
+        "min_damage": 6,
         "max_damage": 15
     },
     {
         "name": "Commander",
-        "hp": 110,
-        "min_damage": 9,
-        "max_damage": 17
+        "hp": 120,
+        "min_damage": 10,
+        "max_damage": 18
+    },
+    {
+        "name": "Dragon King",
+        "hp": 150,
+        "min_damage": 10,
+        "max_damage": 20
     }
 ]

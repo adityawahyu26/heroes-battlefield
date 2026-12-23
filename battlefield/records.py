@@ -9,6 +9,8 @@ FOLDER = Path(__file__).parent.parent
 # path record.json yang satu folder dengan main.py
 FILE_RECORD = FOLDER / "record.json"
 DATA_ENEMY = FOLDER / "data" / "enemy.json"  # file json untuk data enemy
+# Nilai awal tiap kunci rekor. Menambah kunci baru di sini aman untuk file lama.
+START_RECORD = {"win": 0, "loss": 0, "finish": 0, "highest_round": 0}
 
 
 # fungsi untuk memuat dan mengakses file record json
@@ -16,9 +18,11 @@ def load_record():
     try:
         with open(FILE_RECORD, encoding="utf-8") as f:
             data = json.load(f)
-            return {"win": data["win"], "loss": data["loss"]}
-    except (OSError, ValueError, KeyError, TypeError):
-        return {"win": 0, "loss": 0}
+            return {
+                key: int(data.get(key, value)) for key, value in START_RECORD.items()
+            }
+    except (OSError, ValueError, TypeError, AttributeError):
+        return dict(START_RECORD)
 
 
 # fungsi untuk menyimpan record ke file json
