@@ -2,29 +2,33 @@
 
 import json
 from pathlib import Path
+
 from battlefield.show import show_warning
 
 FOLDER = Path(__file__).parent.parent
 # path record.json yang satu folder dengan main.py
 FILE_RECORD = FOLDER / "record.json"
-DATA_ENEMY = FOLDER / "data" / "enemy.json" # file json untuk data enemy
+DATA_ENEMY = FOLDER / "data" / "enemy.json"  # file json untuk data enemy
+
 
 # fungsi untuk memuat dan mengakses file record json
 def load_record():
     try:
         with open(FILE_RECORD, encoding="utf-8") as f:
             data = json.load(f)
-            return {"win":data['win'], "loss":data['loss']}
-    except(OSError, ValueError, KeyError, TypeError):
-        return {"win":0, "loss":0}
+            return {"win": data["win"], "loss": data["loss"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"win": 0, "loss": 0}
+
 
 # fungsi untuk menyimpan record ke file json
 def save_record(record):
     try:
         with open(FILE_RECORD, "w", encoding="utf-8") as f:
             json.dump(record, f, indent=2)
-    except(OSError):
+    except OSError:
         show_warning("Warning: Record tidak bisa disimpan")
+
 
 # fungsi untuk memuat dan mengakses file enemy json
 def load_enemy():

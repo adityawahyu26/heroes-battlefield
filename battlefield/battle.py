@@ -1,24 +1,33 @@
 import os
 import time
+
 from battlefield.records import load_record
-from battlefield.show import showHP, makeChoice, show_early, show_attack, show_recover, show_record
+from battlefield.show import (
+    makeChoice,
+    show_attack,
+    show_early,
+    show_record,
+    show_recover,
+    showHP,
+)
+
 
 def run_game(player, enemy):
     """Menjalankan pertarungan sampai salah satu kalah.
     Mengembalikan True kalau player menang."""
-    
-    os.system('cls')
+
+    os.system("cls")
     show_early(player, enemy)
     time.sleep(3)
 
     # Hitung mundur di bawah teks pertama
     for i in range(5, 0, -1):
-        os.system('cls')
+        os.system("cls")
         print(f"\nMenghubungkan ke server dalam {i}...", end="\r")
         time.sleep(1)
 
     # Bersihkan layar setelah hitungan selesai
-    os.system('cls')
+    os.system("cls")
 
     while player.alive() and enemy.alive():
         os.system("cls")
@@ -27,7 +36,7 @@ def run_game(player, enemy):
 
         record = load_record()
         show_record(record, "Record")
-        
+
         showHP(player, enemy)
         choice = makeChoice()
 
@@ -35,7 +44,7 @@ def run_game(player, enemy):
         if choice == "1":
             damage = player.attack(enemy)
             show_attack(player, damage)
-            
+
         elif choice == "2":
             recover = player.defend()
             show_recover(player, recover, "defending")
@@ -49,7 +58,7 @@ def run_game(player, enemy):
                 time.sleep(2)
                 continue
             # jika potion habis
-            if recover == None:
+            if recover is None:
                 print("\n[Player] Potion Habis! Silahkan coba aksi lainnya!")
                 time.sleep(2)
                 continue
@@ -61,7 +70,10 @@ def run_game(player, enemy):
             burst = player.burst(enemy)
             # jika cooldown masih ada maka akan continue
             if burst is None:
-                print(f"\n[Player] Burst Skill cooldown {player.cd_burst}s,\nsilahkan pilih aksi lain!")
+                print(
+                    f"\n[Player] Burst Skill cooldown {player.cd_burst}s,"
+                    "\nsilahkan pilih aksi lain!"
+                )
                 time.sleep(2)
                 continue
             show_attack(player, burst, "use burst skill")
@@ -70,7 +82,7 @@ def run_game(player, enemy):
         if enemy.alive():
             dmg = enemy.attack(player)
             show_attack(enemy, dmg)
-        
+
         if player.cd_burst > 0:
             player.cd_burst -= 1
 
