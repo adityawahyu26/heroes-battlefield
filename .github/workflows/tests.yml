@@ -9,6 +9,26 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode dari repo
+        uses: actions/checkout@v6
+
+      - name: Pasang Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Pasang dependensi pengembangan
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Periksa gaya kode (ruff check)
+        run: ruff check .
+
+      - name: Periksa format kode (ruff format)
+        run: ruff format --check .
+
   test:
     runs-on: ubuntu-latest
     strategy:
