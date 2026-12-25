@@ -88,19 +88,33 @@ def show_warning(text):
     console.print(f"[yellow]{text}[/]")
 
 
-def show_result(player, win):
+def show_result(player, finish, round):
     name = escape(player.name)
-    if win:
-        console.print(Panel(f"[bold green]\nGAME WIN!\n{name} berhasil menang![/]"))
+    if finish:
+        fill = f"[bold green]{name} defeat enemy boss and finish the game!![/]"
+        console.print(Panel(fill))
     else:
-        console.print(
-            Panel(f"[bold red]\nGAME OVER!\n{name} dikalahkan\nTry Again![/]")
-        )
+        fill = f"[bold red]{name} loss in round {round}... try again![/]"
+        console.print(Panel(fill))
 
 
 def show_record(record, title):
     console.print(
         f"[bold]{title}:[/]"
-        f"[green] [{record['win']} win][/] | "
+        f"\n[blue]finish: {record['finish']}[/] |"
+        f"[blue]highest round: {record['highest_round']}[/]"
+        f"\n[green] [{record['win']} win][/] | "
         f"[red][{record['loss']} loss][/]"
+    )
+
+def show_round(no, total):
+    if no == total:
+        console.print(f"[bold red]* ROUND {no}/{total}: THE LAST BOSS *[/]")
+    else:
+        console.print(f"[bold cyan] ROUND {no}/{total}[/]")
+
+def show_between_rounds(recover, bonus_potion):
+    console.print (
+        f"[bold] Round Complete![/] You recover [green]{recover} HP[/]"
+        f"and get [cyan]{bonus_potion} potion[/]"
     )
