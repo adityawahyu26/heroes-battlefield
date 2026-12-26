@@ -1,5 +1,6 @@
 # module yang menyimpan status hp player dan fungsi untuk meminta choice player
 import os
+import time
 
 from rich.console import Console
 from rich.markup import escape
@@ -109,12 +110,16 @@ def show_record(record, title):
 
 def show_round(no, total):
     if no == total:
+        os.system("cls")
         console.print(f"[bold red]* ROUND {no}/{total}: THE LAST BOSS *[/]")
+        time.sleep(3)
     else:
+        os.system("cls")
         console.print(f"[bold cyan] ROUND {no}/{total}[/]")
+        time.sleep(3)
 
 def show_between_rounds(recover, bonus_potion):
     console.print (
-        f"[bold] Round Complete![/] You recover [green]{recover} HP[/]"
+        f"[bold]Round Complete![/] You recover [green]{recover} HP[/] "
         f"and get [cyan]{bonus_potion} potion[/]"
     )
