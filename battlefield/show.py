@@ -108,6 +108,7 @@ def show_record(record, title):
         f"[red][{record['loss']} loss][/]"
     )
 
+
 def show_round(no, total):
     if no == total:
         os.system("cls")
@@ -118,8 +119,9 @@ def show_round(no, total):
         console.print(f"[bold cyan] ROUND {no}/{total}[/]")
         time.sleep(3)
 
+
 def show_between_rounds(recover, bonus_potion):
-    console.print (
+    console.print(
         f"[bold]Round Complete![/] You recover [green]{recover} HP[/] "
         f"and get [cyan]{bonus_potion} potion[/]"
     )

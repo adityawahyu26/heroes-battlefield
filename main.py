@@ -1,5 +1,4 @@
 import os
-import random
 
 from battlefield.campaign import run_campaign, update_record
 from battlefield.character import Player

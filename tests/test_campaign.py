@@ -1,4 +1,5 @@
 """Pengujian untuk fungsionalitas mode kampanye."""
+
 import unittest
 from unittest.mock import patch
 

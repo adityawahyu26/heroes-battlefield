@@ -26,17 +26,21 @@ class TestRecord(unittest.TestCase):
     # menguji apa yang akan terjadi saat memuat record saat file record belum ada
     def test_load_record_saat_file_belum_ada(self):
         self.assertEqual(records.load_record(), records.START_RECORD)
-    
+
     def test_muat_rekor_format_lama_diisi_nilai_awal(self):
         self.file.write_text('{"win": 3, "loss": 2}', encoding="utf-8")
-        self.assertEqual(records.load_record(), 
-                         {"win": 3, "loss": 2, "finish": 0, "highest_round": 0})
-    
+        self.assertEqual(
+            records.load_record(),
+            {"win": 3, "loss": 2, "finish": 0, "highest_round": 0},
+        )
+
     # menguji fitur save record dan mencoba load recordnya
     def test_save_lalu_load(self):
         records.save_record({"win": 5, "loss": 3})
-        self.assertEqual(records.load_record(), 
-                         {"win": 5, "loss": 3, "finish": 0, "highest_round": 0})
+        self.assertEqual(
+            records.load_record(),
+            {"win": 5, "loss": 3, "finish": 0, "highest_round": 0},
+        )
 
     # menguji apa yang terjadi saat load record dan file record rusak
     def test_load_record_saat_file_rusak(self):
@@ -63,7 +67,7 @@ class TestEnemy(unittest.TestCase):
                 self.assertGreater(enemy.hp, 0)
                 # memastikan min damage enemy lebih kecil / sama dengan max damagenya
                 self.assertLessEqual(enemy.min_damage, enemy.max_damage)
-    
+
     # fungsi yang memastikan hp boss yang paling banyak
     def test_urutan_menanjak_dan_bos_paling_kuat(self):
         list = records.load_enemy()

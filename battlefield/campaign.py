@@ -1,8 +1,9 @@
 """Mode kampanye: serangkaian pertarungan berurutan sampai bos terakhir."""
+
 import time
 
-from battlefield.character import Character
 from battlefield.battle import run_game
+from battlefield.character import Character
 from battlefield.show import show_between_rounds, show_round
 
 RECOVERY_BETWEEN_ROUNDS = 25
@@ -17,6 +18,7 @@ def setup_next_round(player):
     player.cd_burst = 0
     return recover
 
+
 # untuk menjalankan campaign melawan semua musuh hingga boss
 def run_campaign(player, enemy_list):
     total = len(enemy_list)
@@ -30,6 +32,7 @@ def run_campaign(player, enemy_list):
             show_between_rounds(recover, BONUS_POTION)
             time.sleep(5)
     return True, total
+
 
 # memperbarui rekor setelah satu kampanye selesai
 def update_record(record, finish, achieved_round):
