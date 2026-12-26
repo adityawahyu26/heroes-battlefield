@@ -1,8 +1,7 @@
 import os
-import random
 
-from battlefield.battle import run_game
-from battlefield.character import Character, Player
+from battlefield.campaign import run_campaign, update_record
+from battlefield.character import Player
 from battlefield.records import load_enemy, load_record, save_record
 from battlefield.show import ask_name, show_record, show_result
 
@@ -14,20 +13,15 @@ def main():
 
     # input data player dan enemy
     player = Player(ask_name(), hp=100, min_damage=8, max_damage=18, potion=3)
-    # mengacak data enemy dari list
-    enemy = Character(**random.choice(load_enemy()))
+    # menjalankan campaign
+    finish, rounds = run_campaign(player, load_enemy())
 
     # mengakses record
     record = load_record()
 
-    # menang jika hp player lebih dari 0 dan hp enemy 0, kalah jika sebaliknya
-    # menang atau kalah akan dimasukkan kedalam record
-    win = run_game(player, enemy)
-    if win:
-        record["win"] += 1
-    else:
-        record["loss"] += 1
-    show_result(player, win)
+    # update record dan menampilkan hasil
+    update_record(record, finish, rounds)
+    show_result(player, finish, rounds)
 
     # menyimpan record kedalam file record json
     save_record(record)
