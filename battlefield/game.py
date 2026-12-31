@@ -1,4 +1,6 @@
+import argparse
 import os
+import random
 
 from battlefield.campaign import run_campaign, update_record
 from battlefield.character import Player
@@ -6,13 +8,37 @@ from battlefield.records import load_enemy, load_record, save_record
 from battlefield.show import ask_name, show_record, show_result
 
 
-def main():
+# fungsi untuk membaca parser argument yang diminta user
+def make_parser():
+    parser = argparse.ArgumentParser(
+        prog="battlefield",
+        description="heroes-battlefield: 4 round's campaign against enemy",
+    )
+    parser.add_argument(
+        "--name",
+        help="character name (pass the question)",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        help="random reference value, so the game can replayed in exactly the same way",
+    )
+    return parser
+
+
+def main(argv=None):
     os.system("cls")
     print("Heroes Battlefield")
     print("------------------")
 
+    # jika parameter argv ada valuenya maka digunakan sebagai seed dari random
+    args = make_parser().parse_args(argv)
+    if args.seed is not None:
+        random.seed(args.seed)
+
     # input data player dan enemy
-    player = Player(ask_name(), hp=100, min_damage=8, max_damage=18, potion=3)
+    name = (args.name or "").strip() or ask_name()
+    player = Player(name, hp=100, min_damage=8, max_damage=18, potion=3)
     # menjalankan campaign
     finish, rounds = run_campaign(player, load_enemy())
 
