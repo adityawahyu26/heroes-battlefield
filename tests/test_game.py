@@ -77,3 +77,12 @@ class TestMain(unittest.TestCase):
         with patch("battlefield.game.ask_name", return_value="aditya") as clone:
             self.run_game("--name", "   ")
         clone.assert_called()
+
+    # memastikan reset record tidak run campaign
+    def test_reset_record_tidak_menjalankan_campaign(self):
+        with (
+            patch("battlefield.game.delete_record", return_value=True),
+            patch("battlefield.game.run_campaign") as campaign,
+        ):
+            main(["--reset-record"])
+        campaign.assert_not_called()
