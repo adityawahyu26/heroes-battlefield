@@ -38,3 +38,12 @@ def save_record(record):
 def load_enemy():
     with open(DATA_ENEMY, encoding="utf-8") as f:
         return json.load(f)
+
+
+# Menghapus file rekor. Return True jika file yang dihapus.
+def delete_record():
+    try:
+        FILE_RECORD.unlink()
+    except FileNotFoundError:
+        return False
+    return True

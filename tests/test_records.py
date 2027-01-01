@@ -1,10 +1,14 @@
+import io
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from rich.console import Console
+
 from battlefield import records
 from battlefield.character import Character
+from battlefield.game import main
 
 
 # menguji fungsionalitas fitur record
@@ -16,12 +20,29 @@ class TestRecord(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         # file dalam folder sementara
         self.file = Path(tmp.name) / "record.json"
-        # mengganti path folder record asli dengan yang sementara
-        patcher = patch("battlefield.records.FILE_RECORD", self.file)
-        # mengaktifkan patch
+        self.output = io.StringIO()
+        console_try = Console(
+            file=self.output, width=100, force_terminal=False, color_system=None
+        )
+        self.install("battlefield.show.console", console_try)
+        self.install("battlefield.records.FILE_RECORD", self.file)
+
+    # fungsi untuk patch
+    def install(self, target, replace):
+        patcher = patch(target, replace)
         patcher.start()
-        # menghentikan patch
         self.addCleanup(patcher.stop)
+
+    # fungsi untuk mengecek mekanisme run game
+    def run_game(self, *args, fresh_record=True):
+        """Menjalankan main() dan mengembalikan teks keluarannya.
+        Secara bawaan rekor dikosongkan dulu supaya tiap permainan identik."""
+        if fresh_record:
+            self.file.unlink(missing_ok=True)
+        self.output.seek(0)
+        self.output.truncate()
+        main(list(args))
+        return self.output.getvalue()
 
     # menguji apa yang akan terjadi saat memuat record saat file record belum ada
     def test_load_record_saat_file_belum_ada(self):
@@ -47,6 +68,27 @@ class TestRecord(unittest.TestCase):
         # memasukkan input acak ke file json
         self.file.write_text("{{{ bukan JSON", encoding="utf-8")
         self.assertEqual(records.load_record(), records.START_RECORD)
+
+    # menguji fungsionalitas reset/delete record
+    def test_delete_record_akan_true_jika_gagal_false(self):
+        # untuk iter boolean
+        results = iter([True, False])
+        returned_results = []
+
+        def mock_delete_record():
+            result = next(results)
+            returned_results.append(result)
+            return result
+
+        with patch("battlefield.game.delete_record", side_effect=mock_delete_record):
+            succes = self.run_game("--reset-record", fresh_record=False)
+            failed = self.run_game("--reset-record", fresh_record=False)
+        # untuk menguji output boolean
+        self.assertTrue(returned_results[0])
+        self.assertFalse(returned_results[1])
+        # untuk menguji message output
+        self.assertIn("record berhasil didelete.", succes)
+        self.assertIn("belum ada record yang bisa didelete.", failed)
 
 
 # menguji fungsionalitas data enemy

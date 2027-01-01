@@ -89,6 +89,10 @@ def show_warning(text):
     console.print(f"[yellow]{text}[/]")
 
 
+def show_success(text):
+    console.print(f"[green]{text}[/]")
+
+
 def show_result(player, finish, round):
     name = escape(player.name)
     if finish:
